@@ -362,17 +362,18 @@ public class PublicChatAndNPCOverheadRemoverPlugin extends Plugin
 	public void onOverheadTextChanged(OverheadTextChanged event)
 	{
 		Actor actor = event.getActor();
-		if ((actor instanceof Player) && (activeMutesOH.contains(event.getOverheadText())))
+		String text = event.getOverheadText();
+
+		if (actor instanceof Player && text != null && activeMutesOH.contains(text))
 		{
-			event.getActor().setOverheadText(null);
+			actor.setOverheadText("");
+			actor.setOverheadCycle(0);
 		}
-		if (actor instanceof NPC)
+
+		if (actor instanceof NPC && mutedNPCsOH.contains(((NPC) actor).getId()))
 		{
-			NPC npc = (NPC) actor;
-			if (mutedNPCsOH.contains(npc.getId()))
-			{
-				npc.setOverheadText(null);
-			}
+			actor.setOverheadText("");
+			actor.setOverheadCycle(0);
 		}
 	}
 
@@ -405,6 +406,7 @@ public class PublicChatAndNPCOverheadRemoverPlugin extends Plugin
 			readConfig();
 		}
 	}
+
 
 	@Provides
 	PublicChatAndNPCOverheadRemoverPluginConfig provideConfig(ConfigManager configManager)
