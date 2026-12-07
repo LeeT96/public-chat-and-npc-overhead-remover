@@ -12,6 +12,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.api.events.ClientTick;
 
 import javax.inject.Inject;
 import java.util.HashSet;
@@ -367,13 +368,24 @@ public class PublicChatAndNPCOverheadRemoverPlugin extends Plugin
 		if (actor instanceof Player && text != null && activeMutesOH.contains(text))
 		{
 			actor.setOverheadText("");
-			actor.setOverheadCycle(0);
 		}
 
 		if (actor instanceof NPC && mutedNPCsOH.contains(((NPC) actor).getId()))
 		{
 			actor.setOverheadText("");
-			actor.setOverheadCycle(0);
+		}
+	}
+
+	@Subscribe
+	public void onClientTick(ClientTick tick)
+	{
+		for (Player p : client.getPlayers())
+		{
+			String t = p.getOverheadText();
+			if (t != null && activeMutesOH.contains(t))
+			{
+				p.setOverheadText("");
+			}
 		}
 	}
 
